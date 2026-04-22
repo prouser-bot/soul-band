@@ -1,0 +1,983 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);background:var(--color-background-tertiary);min-height:100vh}
+.app{max-width:480px;margin:0 auto;background:var(--color-background-primary);min-height:100vh;position:relative}
+.screen{display:none;padding:0;animation:fadeIn 0.25s ease}
+.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.hero{background:linear-gradient(135deg,#1D9E75,#0F6E56);padding:3rem 2rem 2rem;text-align:center;color:#fff}
+.hero h1{font-size:2rem;font-weight:500;margin-bottom:0.5rem}
+.hero p{opacity:0.85;font-size:0.95rem}
+.logo-circle{width:72px;height:72px;background:rgba(255,255,255,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:2rem}
+.content{padding:1.5rem}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:1rem}
+.card-title{font-size:0.8rem;color:var(--color-text-secondary);font-weight:500;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.75rem}
+input,select,textarea{width:100%;padding:0.6rem 0.9rem;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:0.95rem;background:var(--color-background-primary);color:var(--color-text-primary);margin-bottom:0.75rem;outline:none}
+input:focus,select:focus{border-color:#1D9E75;box-shadow:0 0 0 2px rgba(29,158,117,0.15)}
+.btn{width:100%;padding:0.75rem;border:none;border-radius:var(--border-radius-md);font-size:0.95rem;font-weight:500;cursor:pointer;transition:all 0.15s}
+.btn-primary{background:#1D9E75;color:#fff}
+.btn-primary:hover{background:#0F6E56}
+.btn-secondary{background:var(--color-background-secondary);color:var(--color-text-primary);border:0.5px solid var(--color-border-secondary)}
+.btn-secondary:hover{background:var(--color-background-tertiary)}
+.btn-danger{background:#E24B4A;color:#fff}
+.btn-sm{padding:0.4rem 0.9rem;font-size:0.85rem;width:auto}
+.role-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.75rem;margin-bottom:1.5rem}
+.role-card{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 0.5rem;text-align:center;cursor:pointer;transition:all 0.15s}
+.role-card:hover{border-color:#1D9E75;background:rgba(29,158,117,0.05)}
+.role-card .icon{font-size:1.75rem;margin-bottom:0.4rem}
+.role-card .label{font-size:0.8rem;font-weight:500;color:var(--color-text-secondary)}
+.tab-bar{display:flex;border-top:0.5px solid var(--color-border-tertiary);position:sticky;bottom:0;background:var(--color-background-primary);z-index:10}
+.tab-btn{flex:1;padding:0.75rem 0;border:none;background:none;cursor:pointer;font-size:0.7rem;color:var(--color-text-secondary);display:flex;flex-direction:column;align-items:center;gap:3px;transition:color 0.15s}
+.tab-btn.active{color:#1D9E75}
+.tab-btn .t-icon{font-size:1.25rem}
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1rem}
+.metric-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:0.9rem;text-align:center}
+.metric-val{font-size:1.6rem;font-weight:500;color:var(--color-text-primary)}
+.metric-unit{font-size:0.7rem;color:var(--color-text-secondary)}
+.metric-label{font-size:0.75rem;color:var(--color-text-secondary);margin-top:2px}
+.metric-icon{font-size:1rem;margin-bottom:2px}
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}
+.status-dot.green{background:#1D9E75}
+.status-dot.yellow{background:#EF9F27}
+.status-dot.red{background:#E24B4A}
+.sleep-btn{width:100%;padding:1rem;border-radius:var(--border-radius-lg);border:2px solid #7F77DD;background:rgba(127,119,221,0.08);color:#534AB7;font-size:1rem;font-weight:500;cursor:pointer;transition:all 0.2s}
+.sleep-btn.active{background:#534AB7;color:#fff;border-color:#534AB7}
+.reminder-item{display:flex;align-items:center;gap:0.75rem;padding:0.6rem 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.reminder-item:last-child{border-bottom:none}
+.reminder-check{width:20px;height:20px;border-radius:4px;border:1.5px solid var(--color-border-secondary);cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:0.75rem}
+.reminder-check.done{background:#1D9E75;border-color:#1D9E75;color:#fff}
+.bt-status{display:inline-flex;align-items:center;gap:6px;font-size:0.8rem;padding:0.3rem 0.75rem;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);cursor:pointer}
+.header-bar{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;border-bottom:0.5px solid var(--color-border-tertiary)}
+.header-bar h2{font-size:1rem;font-weight:500}
+.back-btn{background:none;border:none;cursor:pointer;color:var(--color-text-secondary);font-size:0.85rem;display:flex;align-items:center;gap:4px;padding:0}
+.tag{display:inline-block;padding:0.2rem 0.6rem;border-radius:20px;font-size:0.75rem;font-weight:500}
+.tag-green{background:#EAF3DE;color:#3B6D11}
+.tag-yellow{background:#FAEEDA;color:#854F0B}
+.tag-red{background:#FCEBEB;color:#A32D2D}
+.tag-blue{background:#E6F1FB;color:#185FA5}
+.tag-purple{background:#EEEDFE;color:#3C3489}
+.progress-bar{height:8px;background:var(--color-background-tertiary);border-radius:4px;overflow:hidden;margin:0.5rem 0}
+.progress-fill{height:100%;border-radius:4px;background:#1D9E75;transition:width 0.5s}
+.patient-list{list-style:none}
+.patient-item{display:flex;align-items:center;gap:0.75rem;padding:0.75rem 0;border-bottom:0.5px solid var(--color-border-tertiary);cursor:pointer}
+.patient-item:last-child{border-bottom:none}
+.avatar{width:40px;height:40px;border-radius:50%;background:#9FE1CB;display:flex;align-items:center;justify-content:center;font-weight:500;font-size:0.95rem;color:#085041;flex-shrink:0}
+.form-label{font-size:0.8rem;color:var(--color-text-secondary);margin-bottom:0.3rem;display:block}
+.section-tabs{display:flex;gap:0;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);overflow:hidden;margin-bottom:1rem}
+.section-tab{flex:1;padding:0.5rem;border:none;background:none;font-size:0.8rem;cursor:pointer;color:var(--color-text-secondary);border-right:0.5px solid var(--color-border-tertiary)}
+.section-tab:last-child{border-right:none}
+.section-tab.active{background:#1D9E75;color:#fff}
+.alert-box{padding:0.75rem 1rem;border-radius:var(--border-radius-md);font-size:0.85rem;margin-bottom:1rem}
+.alert-success{background:#EAF3DE;color:#27500A;border:0.5px solid #C0DD97}
+.alert-error{background:#FCEBEB;color:#791F1F;border:0.5px solid #F09595}
+.mood-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:0.5rem;margin-bottom:0.5rem}
+.mood-btn{padding:0.5rem 0;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary);cursor:pointer;font-size:1.2rem;text-align:center;transition:all 0.15s}
+.mood-btn.selected{border-color:#1D9E75;background:rgba(29,158,117,0.1)}
+.divider{height:0.5px;background:var(--color-border-tertiary);margin:1rem 0}
+.tab-content{display:none}
+.tab-content.active{display:block}
+</style>
+
+<div class="app">
+
+<!-- SCREEN: Welcome -->
+<div id="s-welcome" class="screen active">
+  <div class="hero">
+    <div class="logo-circle">🌿</div>
+    <h1>Serenidad</h1>
+    <p>Tu espacio de tranquilidad y salud</p>
+  </div>
+  <div class="content">
+    <div id="welcome-alert" style="display:none"></div>
+    <p style="font-size:0.85rem;color:var(--color-text-secondary);margin-bottom:1.25rem;text-align:center">¿Ya tienes cuenta? Inicia sesión</p>
+    <div class="section-tabs">
+      <button class="section-tab active" onclick="switchAuthTab('login')">Iniciar sesión</button>
+      <button class="section-tab" onclick="switchAuthTab('register')">Registrarse</button>
+    </div>
+    <!-- Login -->
+    <div id="tab-login" class="tab-content active">
+      <label class="form-label">Correo electrónico</label>
+      <input type="email" id="login-email" placeholder="correo@ejemplo.com">
+      <label class="form-label">Contraseña</label>
+      <input type="password" id="login-password" placeholder="Tu contraseña">
+      <button class="btn btn-primary" onclick="doLogin()" style="margin-bottom:1rem">Continuar</button>
+    </div>
+    <!-- Register -->
+    <div id="tab-register" class="tab-content">
+      <label class="form-label">Nombre completo</label>
+      <input type="text" id="reg-name" placeholder="Tu nombre completo">
+      <label class="form-label">Correo electrónico</label>
+      <input type="email" id="reg-email" placeholder="correo@ejemplo.com">
+      <label class="form-label">Contraseña</label>
+      <input type="password" id="reg-password" placeholder="Mínimo 6 caracteres">
+      <button class="btn btn-primary" onclick="doRegister()" style="margin-bottom:1rem">Crear cuenta</button>
+    </div>
+    <div style="text-align:center;margin-top:0.5rem">
+      <p style="font-size:0.8rem;color:var(--color-text-secondary)">¿Eres doctor? Usa tu correo institucional al registrarte y selecciona el rol Doctor.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: Role Select -->
+<div id="s-role" class="screen">
+  <div class="hero" style="padding:2rem">
+    <div class="logo-circle">🌿</div>
+    <h1 style="font-size:1.5rem">Bienvenido</h1>
+    <p id="role-welcome-name" style="font-weight:500;font-size:1rem">Usuario</p>
+  </div>
+  <div class="content">
+    <p style="font-size:0.9rem;color:var(--color-text-secondary);margin-bottom:1.25rem;text-align:center">¿Quién usará la aplicación?</p>
+    <div class="role-grid">
+      <div class="role-card" onclick="selectRole('patient')">
+        <div class="icon">👤</div>
+        <div class="label">Paciente</div>
+      </div>
+      <div class="role-card" onclick="selectRole('doctor')">
+        <div class="icon">🩺</div>
+        <div class="label">Doctor</div>
+      </div>
+      <div class="role-card" onclick="selectRole('family')">
+        <div class="icon">👨‍👩‍👧</div>
+        <div class="label">Familiar</div>
+      </div>
+    </div>
+    <button class="btn btn-secondary" onclick="doLogout()" style="margin-top:0.5rem">Cerrar sesión</button>
+  </div>
+</div>
+
+<!-- SCREEN: Patient - Matricula -->
+<div id="s-patient-login" class="screen">
+  <div class="header-bar">
+    <button class="back-btn" onclick="showScreen('s-role')">← Volver</button>
+    <h2>Acceso Paciente</h2>
+    <div></div>
+  </div>
+  <div class="content">
+    <div id="patient-login-alert" style="display:none"></div>
+    <div class="card">
+      <div class="card-title">Ingresa tu matrícula</div>
+      <p style="font-size:0.85rem;color:var(--color-text-secondary);margin-bottom:1rem">La matrícula fue asignada por tu médico al registrarte.</p>
+      <label class="form-label">Matrícula del paciente</label>
+      <input type="text" id="patient-matricula" placeholder="Ej: PAC-001" style="text-transform:uppercase">
+      <button class="btn btn-primary" onclick="loginAsPatient()">Ingresar</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: Patient Dashboard -->
+<div id="s-patient" class="screen">
+  <div class="header-bar">
+    <button class="back-btn" onclick="showScreen('s-role')">← Volver</button>
+    <h2 id="patient-name-header">Mi Salud</h2>
+    <div id="bt-btn" class="bt-status" onclick="connectBluetooth()">
+      <span id="bt-dot" style="width:7px;height:7px;border-radius:50%;background:#888;display:inline-block"></span>
+      <span id="bt-label">BT</span>
+    </div>
+  </div>
+  <!-- Patient tab bar -->
+  <div style="display:flex;border-bottom:0.5px solid var(--color-border-tertiary)">
+    <button class="tab-btn active" id="ptab-salud" onclick="switchPatientTab('salud',this)"><span class="t-icon">❤️</span>Salud</button>
+    <button class="tab-btn" id="ptab-sueno" onclick="switchPatientTab('sueno',this)"><span class="t-icon">😴</span>Sueño</button>
+    <button class="tab-btn" id="ptab-avisos" onclick="switchPatientTab('avisos',this)"><span class="t-icon">🔔</span>Avisos</button>
+    <button class="tab-btn" id="ptab-actividad" onclick="switchPatientTab('actividad',this)"><span class="t-icon">🏃</span>Actividad</button>
+  </div>
+  <div id="ptab-content-salud" class="tab-content active" style="padding:1rem">
+    <!-- Vitals -->
+    <div class="metric-grid">
+      <div class="metric-card">
+        <div class="metric-icon">❤️</div>
+        <div class="metric-val" id="p-hr">--</div>
+        <div class="metric-unit">LPM</div>
+        <div class="metric-label">Ritmo cardíaco</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">🫁</div>
+        <div class="metric-val" id="p-spo2">--</div>
+        <div class="metric-unit">%</div>
+        <div class="metric-label">SpO2</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">🧠</div>
+        <div class="metric-val" id="p-stress">--</div>
+        <div class="metric-unit">/100</div>
+        <div class="metric-label">Estrés</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">💧</div>
+        <div class="metric-val" id="p-glucose">--</div>
+        <div class="metric-unit">mg/dL</div>
+        <div class="metric-label">Glucosa</div>
+      </div>
+    </div>
+    <div class="metric-grid">
+      <div class="metric-card">
+        <div class="metric-icon">🩸</div>
+        <div class="metric-val" id="p-bloodtype" style="font-size:1.2rem">--</div>
+        <div class="metric-label">Tipo de sangre</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">💦</div>
+        <div class="metric-val" id="p-hydration">--</div>
+        <div class="metric-unit">%</div>
+        <div class="metric-label">Hidratación</div>
+      </div>
+    </div>
+    <!-- Mood -->
+    <div class="card" style="margin-bottom:1rem">
+      <div class="card-title">Estado de ánimo hoy</div>
+      <div style="text-align:center;font-size:2rem;padding:0.5rem 0" id="p-mood-display">--</div>
+      <div style="text-align:center;font-size:0.85rem;color:var(--color-text-secondary)" id="p-mood-label">Sin registrar</div>
+    </div>
+  </div>
+  <div id="ptab-content-sueno" class="tab-content" style="padding:1rem">
+    <div class="card">
+      <div class="card-title">Registro de sueño</div>
+      <p style="font-size:0.85rem;color:var(--color-text-secondary);margin-bottom:1rem">Presiona el botón para iniciar o finalizar el registro. Simula el botón de tu pulsera.</p>
+      <button class="sleep-btn" id="sleep-toggle-btn" onclick="toggleSleep()">😴 Iniciar registro de sueño</button>
+      <div id="sleep-timer" style="text-align:center;margin-top:1rem;font-size:1.5rem;font-weight:500;color:var(--color-text-secondary);display:none">00:00:00</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Historial de sueño</div>
+      <div id="sleep-history">
+        <p style="font-size:0.85rem;color:var(--color-text-secondary)">Sin registros todavía.</p>
+      </div>
+    </div>
+  </div>
+  <div id="ptab-content-avisos" class="tab-content" style="padding:1rem">
+    <div class="card">
+      <div class="card-title">Medicamentos</div>
+      <div id="meds-list"><p style="font-size:0.85rem;color:var(--color-text-secondary)">Sin recordatorios de medicamentos.</p></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Recordatorios de agua</div>
+      <div id="water-list"><p style="font-size:0.85rem;color:var(--color-text-secondary)">Sin recordatorios de agua.</p></div>
+    </div>
+  </div>
+  <div id="ptab-content-actividad" class="tab-content" style="padding:1rem">
+    <div class="card">
+      <div class="card-title">Pasos diarios</div>
+      <div style="text-align:center;margin-bottom:0.5rem">
+        <span style="font-size:2.5rem;font-weight:500" id="p-steps">--</span>
+        <span style="font-size:1rem;color:var(--color-text-secondary)" id="p-steps-goal"> / 6000</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="steps-bar" style="width:0%"></div></div>
+      <div style="font-size:0.8rem;color:var(--color-text-secondary);text-align:center" id="steps-msg">Conecta tu pulsera para ver tus pasos</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Actividad deportiva</div>
+      <div id="p-activity-display" style="font-size:0.9rem;color:var(--color-text-secondary)">Sin actividad registrada.</div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: Doctor Login -->
+<div id="s-doctor-login" class="screen">
+  <div class="header-bar">
+    <button class="back-btn" onclick="showScreen('s-role')">← Volver</button>
+    <h2>Acceso Doctor</h2>
+    <div></div>
+  </div>
+  <div class="content">
+    <div id="doctor-login-alert" style="display:none"></div>
+    <div class="card">
+      <div class="card-title">Verificación médica</div>
+      <p style="font-size:0.85rem;color:var(--color-text-secondary);margin-bottom:1rem">Confirma tu clave de acceso médico.</p>
+      <label class="form-label">Clave médica (PIN)</label>
+      <input type="password" id="doctor-pin" placeholder="PIN de 4 dígitos" maxlength="4">
+      <button class="btn btn-primary" onclick="loginAsDoctor()">Acceder</button>
+    </div>
+    <p style="font-size:0.75rem;color:var(--color-text-secondary);text-align:center">PIN por defecto: 1234</p>
+  </div>
+</div>
+
+<!-- SCREEN: Doctor Dashboard -->
+<div id="s-doctor" class="screen">
+  <div class="header-bar">
+    <button class="back-btn" onclick="showScreen('s-role')">← Volver</button>
+    <h2>Panel Doctor</h2>
+    <div></div>
+  </div>
+  <div style="display:flex;border-bottom:0.5px solid var(--color-border-tertiary)">
+    <button class="tab-btn active" id="dtab-patients" onclick="switchDoctorTab('patients',this)"><span class="t-icon">👥</span>Pacientes</button>
+    <button class="tab-btn" id="dtab-new" onclick="switchDoctorTab('new',this)"><span class="t-icon">➕</span>Registrar</button>
+  </div>
+  <div id="dtab-content-patients" class="tab-content active" style="padding:1rem">
+    <div class="card">
+      <div class="card-title">Lista de pacientes</div>
+      <ul class="patient-list" id="doctor-patient-list">
+        <li style="font-size:0.85rem;color:var(--color-text-secondary);padding:0.5rem 0">Sin pacientes registrados.</li>
+      </ul>
+    </div>
+  </div>
+  <div id="dtab-content-new" class="tab-content" style="padding:1rem">
+    <div id="new-patient-alert" style="display:none"></div>
+    <div class="card">
+      <div class="card-title">Registrar nuevo paciente</div>
+      <label class="form-label">Nombre completo</label>
+      <input type="text" id="np-name" placeholder="Nombre del paciente">
+      <label class="form-label">Matrícula (se generará automáticamente)</label>
+      <input type="text" id="np-matricula" placeholder="Ej: PAC-001" readonly style="background:var(--color-background-secondary);color:var(--color-text-secondary)">
+      <label class="form-label">Tipo de sangre</label>
+      <select id="np-blood">
+        <option value="">Seleccionar...</option>
+        <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+        <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+      </select>
+      <label class="form-label">Fecha de nacimiento</label>
+      <input type="date" id="np-dob">
+      <button class="btn btn-primary" onclick="registerPatient()">Registrar paciente</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: Doctor Edit Patient -->
+<div id="s-doctor-edit" class="screen">
+  <div class="header-bar">
+    <button class="back-btn" onclick="switchDoctorTab('patients',document.getElementById('dtab-patients'));showScreen('s-doctor')">← Pacientes</button>
+    <h2 id="edit-patient-title">Editar paciente</h2>
+    <div></div>
+  </div>
+  <div id="edit-scroll" style="padding:1rem;padding-bottom:80px">
+    <div id="edit-alert" style="display:none"></div>
+    <div class="card">
+      <div class="card-title">Matrícula</div>
+      <div style="font-size:1.1rem;font-weight:500" id="edit-matricula-display"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Signos vitales</div>
+      <label class="form-label">Ritmo cardíaco (LPM)</label>
+      <input type="number" id="e-hr" placeholder="72">
+      <label class="form-label">SpO2 (%)</label>
+      <input type="number" id="e-spo2" placeholder="98">
+      <label class="form-label">Nivel de estrés (0-100)</label>
+      <input type="number" id="e-stress" placeholder="30">
+      <label class="form-label">Glucosa (mg/dL)</label>
+      <input type="number" id="e-glucose" placeholder="100">
+      <label class="form-label">Hidratación (%)</label>
+      <input type="number" id="e-hydration" placeholder="70">
+    </div>
+    <div class="card">
+      <div class="card-title">Datos personales</div>
+      <label class="form-label">Tipo de sangre</label>
+      <select id="e-blood">
+        <option value="">Seleccionar...</option>
+        <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+        <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+      </select>
+      <label class="form-label">Estado de ánimo</label>
+      <div class="mood-grid" id="mood-selector">
+        <button class="mood-btn" data-mood="😊" onclick="selectMood(this)">😊</button>
+        <button class="mood-btn" data-mood="😐" onclick="selectMood(this)">😐</button>
+        <button class="mood-btn" data-mood="😔" onclick="selectMood(this)">😔</button>
+        <button class="mood-btn" data-mood="😴" onclick="selectMood(this)">😴</button>
+        <button class="mood-btn" data-mood="😰" onclick="selectMood(this)">😰</button>
+      </div>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;font-size:0.75rem;color:var(--color-text-secondary);margin-bottom:0.75rem">
+        <span>😊 Feliz</span><span>😐 Neutro</span><span>😔 Triste</span><span>😴 Cansado</span><span>😰 Ansioso</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Actividad y pasos</div>
+      <label class="form-label">Pasos registrados hoy</label>
+      <input type="number" id="e-steps" placeholder="0">
+      <label class="form-label">Meta de pasos diarios</label>
+      <input type="number" id="e-steps-goal" placeholder="6000">
+      <label class="form-label">Actividad deportiva</label>
+      <input type="text" id="e-activity" placeholder="Ej: Caminata 30 min, Yoga...">
+    </div>
+    <div class="card">
+      <div class="card-title">Recordatorios de medicamentos</div>
+      <div id="meds-editor"></div>
+      <div style="display:flex;gap:0.5rem;margin-top:0.5rem">
+        <input type="text" id="new-med-name" placeholder="Medicamento" style="margin:0;flex:2">
+        <input type="time" id="new-med-time" style="margin:0;flex:1">
+        <button class="btn btn-secondary btn-sm" onclick="addMed()" style="white-space:nowrap">+ Añadir</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Recordatorios de agua</div>
+      <div id="water-editor"></div>
+      <div style="display:flex;gap:0.5rem;margin-top:0.5rem">
+        <input type="time" id="new-water-time" style="margin:0;flex:1">
+        <button class="btn btn-secondary btn-sm" onclick="addWater()" style="white-space:nowrap">+ Añadir</button>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="savePatientData()" style="margin-bottom:1rem">Guardar cambios</button>
+  </div>
+</div>
+
+<!-- SCREEN: Family Login -->
+<div id="s-family-login" class="screen">
+  <div class="header-bar">
+    <button class="back-btn" onclick="showScreen('s-role')">← Volver</button>
+    <h2>Acceso Familiar</h2>
+    <div></div>
+  </div>
+  <div class="content">
+    <div id="family-login-alert" style="display:none"></div>
+    <div class="card">
+      <div class="card-title">Consultar paciente</div>
+      <p style="font-size:0.85rem;color:var(--color-text-secondary);margin-bottom:1rem">Ingresa la matrícula del paciente que deseas consultar.</p>
+      <label class="form-label">Matrícula del paciente</label>
+      <input type="text" id="family-matricula" placeholder="Ej: PAC-001" style="text-transform:uppercase">
+      <button class="btn btn-primary" onclick="loginAsFamily()">Ver datos del paciente</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: Family View -->
+<div id="s-family" class="screen">
+  <div class="header-bar">
+    <button class="back-btn" onclick="showScreen('s-role')">← Volver</button>
+    <h2 id="family-patient-name">Paciente</h2>
+    <div></div>
+  </div>
+  <div style="padding:1rem">
+    <div id="family-matricula-tag" style="margin-bottom:1rem"></div>
+    <div class="card">
+      <div class="card-title">Estado de ánimo</div>
+      <div style="text-align:center;font-size:2.5rem;padding:0.5rem 0" id="f-mood">--</div>
+    </div>
+    <div class="metric-grid">
+      <div class="metric-card">
+        <div class="metric-icon">❤️</div>
+        <div class="metric-val" id="f-hr">--</div>
+        <div class="metric-unit">LPM</div>
+        <div class="metric-label">Ritmo cardíaco</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">🫁</div>
+        <div class="metric-val" id="f-spo2">--</div>
+        <div class="metric-unit">%</div>
+        <div class="metric-label">SpO2</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">🧠</div>
+        <div class="metric-val" id="f-stress">--</div>
+        <div class="metric-unit">/100</div>
+        <div class="metric-label">Estrés</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">💧</div>
+        <div class="metric-val" id="f-glucose">--</div>
+        <div class="metric-unit">mg/dL</div>
+        <div class="metric-label">Glucosa</div>
+      </div>
+    </div>
+    <div class="metric-grid">
+      <div class="metric-card">
+        <div class="metric-icon">🩸</div>
+        <div class="metric-val" id="f-blood" style="font-size:1.2rem">--</div>
+        <div class="metric-label">Tipo de sangre</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">💦</div>
+        <div class="metric-val" id="f-hydration">--</div>
+        <div class="metric-unit">%</div>
+        <div class="metric-label">Hidratación</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Actividad y pasos</div>
+      <div style="font-size:2rem;font-weight:500;text-align:center" id="f-steps">--</div>
+      <div style="font-size:0.8rem;color:var(--color-text-secondary);text-align:center;margin-bottom:0.5rem">pasos hoy</div>
+      <div class="progress-bar"><div class="progress-fill" id="f-steps-bar" style="width:0%"></div></div>
+      <div style="margin-top:0.75rem;font-size:0.85rem;color:var(--color-text-secondary)" id="f-activity">Sin actividad registrada.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Sueño</div>
+      <div id="f-sleep" style="font-size:0.9rem;color:var(--color-text-secondary)">Sin registros de sueño.</div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const LS={
+  get:(k)=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},
+  set:(k,v)=>localStorage.setItem(k,JSON.stringify(v)),
+  rm:(k)=>localStorage.removeItem(k)
+};
+
+let currentUser=null;
+let currentPatient=null;
+let sleepStart=null;
+let sleepTimer=null;
+let selectedMood='';
+let editingMatricula='';
+let btDevice=null;
+let btConnected=false;
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function showAlert(elId,msg,type='error'){
+  const el=document.getElementById(elId);
+  if(!el)return;
+  el.className='alert-box '+(type==='success'?'alert-success':'alert-error');
+  el.textContent=msg;
+  el.style.display='block';
+  setTimeout(()=>el.style.display='none',4000);
+}
+
+function switchAuthTab(t){
+  document.querySelectorAll('.section-tab').forEach((b,i)=>{
+    b.classList.toggle('active',i===(t==='login'?0:1));
+  });
+  document.getElementById('tab-login').classList.toggle('active',t==='login');
+  document.getElementById('tab-register').classList.toggle('active',t==='register');
+}
+
+function doRegister(){
+  const name=document.getElementById('reg-name').value.trim();
+  const email=document.getElementById('reg-email').value.trim().toLowerCase();
+  const pass=document.getElementById('reg-password').value;
+  if(!name||!email||!pass){showAlert('welcome-alert','Completa todos los campos.');return;}
+  if(pass.length<6){showAlert('welcome-alert','La contraseña debe tener al menos 6 caracteres.');return;}
+  const users=LS.get('sw_users')||{};
+  if(users[email]){showAlert('welcome-alert','Este correo ya está registrado.');return;}
+  users[email]={name,email,pass};
+  LS.set('sw_users',users);
+  currentUser={name,email};
+  LS.set('sw_session',currentUser);
+  document.getElementById('role-welcome-name').textContent=name;
+  showScreen('s-role');
+}
+
+function doLogin(){
+  const email=document.getElementById('login-email').value.trim().toLowerCase();
+  const pass=document.getElementById('login-password').value;
+  const users=LS.get('sw_users')||{};
+  if(!users[email]||users[email].pass!==pass){
+    showAlert('welcome-alert','Correo o contraseña incorrectos.');return;
+  }
+  currentUser=users[email];
+  LS.set('sw_session',currentUser);
+  document.getElementById('role-welcome-name').textContent=currentUser.name;
+  showScreen('s-role');
+}
+
+function doLogout(){
+  LS.rm('sw_session');
+  currentUser=null;
+  showScreen('s-welcome');
+}
+
+function selectRole(r){
+  if(r==='patient')showScreen('s-patient-login');
+  else if(r==='doctor')showScreen('s-doctor-login');
+  else showScreen('s-family-login');
+}
+
+// PATIENT
+function loginAsPatient(){
+  const m=document.getElementById('patient-matricula').value.trim().toUpperCase();
+  const patients=LS.get('sw_patients')||{};
+  if(!patients[m]){showAlert('patient-login-alert','Matrícula no encontrada.');return;}
+  currentPatient=patients[m];
+  loadPatientDashboard(m);
+  showScreen('s-patient');
+}
+
+function loadPatientDashboard(m){
+  const p=(LS.get('sw_patients')||{})[m]||{};
+  document.getElementById('patient-name-header').textContent=p.name||'Mi salud';
+  document.getElementById('p-hr').textContent=p.hr||'--';
+  document.getElementById('p-spo2').textContent=p.spo2||'--';
+  document.getElementById('p-stress').textContent=p.stress||'--';
+  document.getElementById('p-glucose').textContent=p.glucose||'--';
+  document.getElementById('p-bloodtype').textContent=p.blood||'--';
+  document.getElementById('p-hydration').textContent=p.hydration||'--';
+  const steps=p.steps||0;
+  const goal=p.stepsGoal||6000;
+  document.getElementById('p-steps').textContent=steps;
+  document.getElementById('p-steps-goal').textContent=' / '+goal;
+  document.getElementById('steps-bar').style.width=Math.min(100,Math.round(steps/goal*100))+'%';
+  document.getElementById('steps-msg').textContent=steps>=goal?'¡Meta alcanzada! 🎉':''+Math.round((1-steps/goal)*100)+'% para tu meta';
+  const moods={'😊':'Feliz','😐':'Neutro','😔':'Triste','😴':'Cansado','😰':'Ansioso'};
+  document.getElementById('p-mood-display').textContent=p.mood||'--';
+  document.getElementById('p-mood-label').textContent=p.mood?moods[p.mood]||'':'Sin registrar';
+  const activity=p.activity||'Sin actividad registrada.';
+  document.getElementById('p-activity-display').textContent=activity;
+  loadMedsForPatient(p);
+  loadSleepHistory(m);
+}
+
+function loadMedsForPatient(p){
+  const meds=p.meds||[];
+  const water=p.water||[];
+  const medsList=document.getElementById('meds-list');
+  const waterList=document.getElementById('water-list');
+  if(meds.length===0){
+    medsList.innerHTML='<p style="font-size:0.85rem;color:var(--color-text-secondary)">Sin recordatorios de medicamentos.</p>';
+  } else {
+    medsList.innerHTML=meds.map((m,i)=>`
+      <div class="reminder-item">
+        <div class="reminder-check ${m.done?'done':''}" onclick="toggleMed(${i})">✓</div>
+        <div style="flex:1">
+          <div style="font-size:0.9rem;font-weight:500">${m.name}</div>
+          <div style="font-size:0.8rem;color:var(--color-text-secondary)">${m.time}</div>
+        </div>
+      </div>`).join('');
+  }
+  if(water.length===0){
+    waterList.innerHTML='<p style="font-size:0.85rem;color:var(--color-text-secondary)">Sin recordatorios de agua.</p>';
+  } else {
+    waterList.innerHTML=water.map((w,i)=>`
+      <div class="reminder-item">
+        <div class="reminder-check ${w.done?'done':''}" onclick="toggleWater(${i})">✓</div>
+        <div style="flex:1">
+          <div style="font-size:0.9rem">💧 Tomar agua</div>
+          <div style="font-size:0.8rem;color:var(--color-text-secondary)">${w.time}</div>
+        </div>
+      </div>`).join('');
+  }
+}
+
+function toggleMed(i){
+  const patients=LS.get('sw_patients')||{};
+  const p=patients[currentPatient.matricula];
+  if(!p||!p.meds[i])return;
+  p.meds[i].done=!p.meds[i].done;
+  patients[currentPatient.matricula]=p;
+  LS.set('sw_patients',patients);
+  loadPatientDashboard(currentPatient.matricula);
+}
+
+function toggleWater(i){
+  const patients=LS.get('sw_patients')||{};
+  const p=patients[currentPatient.matricula];
+  if(!p||!p.water[i])return;
+  p.water[i].done=!p.water[i].done;
+  patients[currentPatient.matricula]=p;
+  LS.set('sw_patients',patients);
+  loadPatientDashboard(currentPatient.matricula);
+}
+
+// Sleep
+function toggleSleep(){
+  const btn=document.getElementById('sleep-toggle-btn');
+  if(!sleepStart){
+    sleepStart=Date.now();
+    btn.textContent='⏹ Finalizar registro de sueño';
+    btn.classList.add('active');
+    document.getElementById('sleep-timer').style.display='block';
+    sleepTimer=setInterval(updateSleepTimer,1000);
+  } else {
+    clearInterval(sleepTimer);
+    const dur=Date.now()-sleepStart;
+    const h=Math.floor(dur/3600000);
+    const m=Math.floor((dur%3600000)/60000);
+    const record={start:new Date(sleepStart).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}),end:new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}),duration:`${h}h ${m}m`,date:new Date().toLocaleDateString('es-MX')};
+    const m2=currentPatient.matricula;
+    const patients=LS.get('sw_patients')||{};
+    const p=patients[m2]||{};
+    p.sleepHistory=p.sleepHistory||[];
+    p.sleepHistory.unshift(record);
+    if(p.sleepHistory.length>7)p.sleepHistory=p.sleepHistory.slice(0,7);
+    patients[m2]=p;
+    LS.set('sw_patients',patients);
+    sleepStart=null;
+    btn.textContent='😴 Iniciar registro de sueño';
+    btn.classList.remove('active');
+    document.getElementById('sleep-timer').style.display='none';
+    document.getElementById('sleep-timer').textContent='00:00:00';
+    loadSleepHistory(m2);
+  }
+}
+
+function updateSleepTimer(){
+  const dur=Date.now()-sleepStart;
+  const h=String(Math.floor(dur/3600000)).padStart(2,'0');
+  const m=String(Math.floor((dur%3600000)/60000)).padStart(2,'0');
+  const s=String(Math.floor((dur%60000)/1000)).padStart(2,'0');
+  document.getElementById('sleep-timer').textContent=`${h}:${m}:${s}`;
+}
+
+function loadSleepHistory(m){
+  const patients=LS.get('sw_patients')||{};
+  const p=patients[m]||{};
+  const hist=p.sleepHistory||[];
+  const el=document.getElementById('sleep-history');
+  const fel=document.getElementById('f-sleep');
+  if(hist.length===0){
+    if(el)el.innerHTML='<p style="font-size:0.85rem;color:var(--color-text-secondary)">Sin registros todavía.</p>';
+    if(fel)fel.textContent='Sin registros de sueño.';
+    return;
+  }
+  const html=hist.map(r=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:0.4rem 0;border-bottom:0.5px solid var(--color-border-tertiary)">
+      <div>
+        <div style="font-size:0.85rem;font-weight:500">${r.date}</div>
+        <div style="font-size:0.75rem;color:var(--color-text-secondary)">${r.start} – ${r.end}</div>
+      </div>
+      <span class="tag tag-purple">${r.duration}</span>
+    </div>`).join('');
+  if(el)el.innerHTML=html;
+  if(fel){const last=hist[0];fel.innerHTML=`<strong>${last.duration}</strong> · ${last.date}<br><small style="color:var(--color-text-secondary)">${last.start} – ${last.end}</small>`;}
+}
+
+function switchPatientTab(t,btn){
+  document.querySelectorAll('#s-patient .tab-btn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  ['salud','sueno','avisos','actividad'].forEach(n=>document.getElementById('ptab-content-'+n).classList.remove('active'));
+  document.getElementById('ptab-content-'+t).classList.add('active');
+}
+
+// Bluetooth
+async function connectBluetooth(){
+  if(!navigator.bluetooth){
+    showAlert('welcome-alert','Web Bluetooth no disponible. Usa Chrome en Android/Desktop.');
+    return;
+  }
+  try{
+    btDevice=await navigator.bluetooth.requestDevice({
+      acceptAllDevices:true,
+      optionalServices:['heart_rate','fitness_machine']
+    });
+    btConnected=true;
+    document.getElementById('bt-dot').style.background='#1D9E75';
+    document.getElementById('bt-label').textContent=btDevice.name||'Pulsera';
+    btDevice.addEventListener('gattserverdisconnected',()=>{
+      btConnected=false;
+      document.getElementById('bt-dot').style.background='#E24B4A';
+      document.getElementById('bt-label').textContent='Desconectado';
+    });
+    try{
+      const server=await btDevice.gatt.connect();
+      const service=await server.getPrimaryService('heart_rate');
+      const char=await service.getCharacteristic('heart_rate_measurement');
+      await char.startNotifications();
+      char.addEventListener('characteristicvaluechanged',(e)=>{
+        const val=e.target.value.getUint8(1);
+        document.getElementById('p-hr').textContent=val;
+        if(currentPatient){
+          const patients=LS.get('sw_patients')||{};
+          const p=patients[currentPatient.matricula]||{};
+          p.hr=val;
+          patients[currentPatient.matricula]=p;
+          LS.set('sw_patients',patients);
+        }
+      });
+    }catch(e){
+      document.getElementById('bt-label').textContent='Conectado (sin GATT)';
+    }
+  }catch(e){
+    if(e.name!=='NotFoundError'){
+      document.getElementById('bt-dot').style.background='#E24B4A';
+    }
+  }
+}
+
+// DOCTOR
+function loginAsDoctor(){
+  const pin=document.getElementById('doctor-pin').value;
+  const doctorPIN=LS.get('sw_doctor_pin')||'1234';
+  if(pin!==doctorPIN){showAlert('doctor-login-alert','PIN incorrecto.');return;}
+  loadDoctorDashboard();
+  showScreen('s-doctor');
+}
+
+function loadDoctorDashboard(){
+  const patients=LS.get('sw_patients')||{};
+  const list=document.getElementById('doctor-patient-list');
+  const keys=Object.keys(patients);
+  if(keys.length===0){
+    list.innerHTML='<li style="font-size:0.85rem;color:var(--color-text-secondary);padding:0.5rem 0">Sin pacientes registrados.</li>';
+    return;
+  }
+  list.innerHTML=keys.map(m=>{
+    const p=patients[m];
+    const initials=p.name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+    return`<li class="patient-item" onclick="openEditPatient('${m}')">
+      <div class="avatar">${initials}</div>
+      <div style="flex:1">
+        <div style="font-weight:500;font-size:0.9rem">${p.name}</div>
+        <div style="font-size:0.75rem;color:var(--color-text-secondary)">Matrícula: ${m}</div>
+      </div>
+      <span class="tag tag-green">Ver</span>
+    </li>`;
+  }).join('');
+  generateNextMatricula();
+}
+
+function generateNextMatricula(){
+  const patients=LS.get('sw_patients')||{};
+  const n=Object.keys(patients).length+1;
+  document.getElementById('np-matricula').value='PAC-'+String(n).padStart(3,'0');
+}
+
+function registerPatient(){
+  const name=document.getElementById('np-name').value.trim();
+  const blood=document.getElementById('np-blood').value;
+  const dob=document.getElementById('np-dob').value;
+  const matricula=document.getElementById('np-matricula').value;
+  if(!name){showAlert('new-patient-alert','Ingresa el nombre del paciente.');return;}
+  const patients=LS.get('sw_patients')||{};
+  patients[matricula]={name,blood,dob,matricula,meds:[],water:[],sleepHistory:[],steps:0,stepsGoal:6000};
+  LS.set('sw_patients',patients);
+  document.getElementById('np-name').value='';
+  document.getElementById('np-blood').value='';
+  document.getElementById('np-dob').value='';
+  showAlert('new-patient-alert',`Paciente registrado. Matrícula: ${matricula}`,'success');
+  loadDoctorDashboard();
+  switchDoctorTab('patients',document.getElementById('dtab-patients'));
+}
+
+function switchDoctorTab(t,btn){
+  document.querySelectorAll('#s-doctor .tab-btn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  ['patients','new'].forEach(n=>{const el=document.getElementById('dtab-content-'+n);if(el)el.classList.remove('active');});
+  const target=document.getElementById('dtab-content-'+t);
+  if(target)target.classList.add('active');
+  if(t==='new')generateNextMatricula();
+  if(t==='patients')loadDoctorDashboard();
+}
+
+function openEditPatient(m){
+  editingMatricula=m;
+  const patients=LS.get('sw_patients')||{};
+  const p=patients[m]||{};
+  document.getElementById('edit-patient-title').textContent=p.name;
+  document.getElementById('edit-matricula-display').textContent=m;
+  document.getElementById('e-hr').value=p.hr||'';
+  document.getElementById('e-spo2').value=p.spo2||'';
+  document.getElementById('e-stress').value=p.stress||'';
+  document.getElementById('e-glucose').value=p.glucose||'';
+  document.getElementById('e-hydration').value=p.hydration||'';
+  document.getElementById('e-blood').value=p.blood||'';
+  document.getElementById('e-steps').value=p.steps||'';
+  document.getElementById('e-steps-goal').value=p.stepsGoal||6000;
+  document.getElementById('e-activity').value=p.activity||'';
+  selectedMood=p.mood||'';
+  document.querySelectorAll('.mood-btn').forEach(b=>b.classList.toggle('selected',b.dataset.mood===selectedMood));
+  renderMedsEditor(p.meds||[]);
+  renderWaterEditor(p.water||[]);
+  showScreen('s-doctor-edit');
+}
+
+function selectMood(btn){
+  selectedMood=btn.dataset.mood;
+  document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+function renderMedsEditor(meds){
+  document.getElementById('meds-editor').innerHTML=meds.map((m,i)=>`
+    <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.4rem">
+      <span style="flex:1;font-size:0.85rem">${m.name} – ${m.time}</span>
+      <button class="btn btn-secondary btn-sm" onclick="removeMed(${i})" style="color:#E24B4A;border-color:#E24B4A">×</button>
+    </div>`).join('')||'<p style="font-size:0.8rem;color:var(--color-text-secondary)">Sin medicamentos.</p>';
+}
+
+function renderWaterEditor(water){
+  document.getElementById('water-editor').innerHTML=water.map((w,i)=>`
+    <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.4rem">
+      <span style="flex:1;font-size:0.85rem">💧 ${w.time}</span>
+      <button class="btn btn-secondary btn-sm" onclick="removeWater(${i})" style="color:#E24B4A;border-color:#E24B4A">×</button>
+    </div>`).join('')||'<p style="font-size:0.8rem;color:var(--color-text-secondary)">Sin recordatorios de agua.</p>';
+}
+
+function addMed(){
+  const name=document.getElementById('new-med-name').value.trim();
+  const time=document.getElementById('new-med-time').value;
+  if(!name||!time)return;
+  const patients=LS.get('sw_patients')||{};
+  const p=patients[editingMatricula]||{};
+  p.meds=p.meds||[];
+  p.meds.push({name,time,done:false});
+  patients[editingMatricula]=p;
+  LS.set('sw_patients',patients);
+  document.getElementById('new-med-name').value='';
+  document.getElementById('new-med-time').value='';
+  renderMedsEditor(p.meds);
+}
+
+function removeMed(i){
+  const patients=LS.get('sw_patients')||{};
+  const p=patients[editingMatricula]||{};
+  p.meds.splice(i,1);
+  patients[editingMatricula]=p;
+  LS.set('sw_patients',patients);
+  renderMedsEditor(p.meds);
+}
+
+function addWater(){
+  const time=document.getElementById('new-water-time').value;
+  if(!time)return;
+  const patients=LS.get('sw_patients')||{};
+  const p=patients[editingMatricula]||{};
+  p.water=p.water||[];
+  p.water.push({time,done:false});
+  patients[editingMatricula]=p;
+  LS.set('sw_patients',patients);
+  document.getElementById('new-water-time').value='';
+  renderWaterEditor(p.water);
+}
+
+function removeWater(i){
+  const patients=LS.get('sw_patients')||{};
+  const p=patients[editingMatricula]||{};
+  p.water.splice(i,1);
+  patients[editingMatricula]=p;
+  LS.set('sw_patients',patients);
+  renderWaterEditor(p.water);
+}
+
+function savePatientData(){
+  const patients=LS.get('sw_patients')||{};
+  const p=patients[editingMatricula]||{};
+  if(document.getElementById('e-hr').value)p.hr=parseInt(document.getElementById('e-hr').value);
+  if(document.getElementById('e-spo2').value)p.spo2=parseInt(document.getElementById('e-spo2').value);
+  if(document.getElementById('e-stress').value)p.stress=parseInt(document.getElementById('e-stress').value);
+  if(document.getElementById('e-glucose').value)p.glucose=parseInt(document.getElementById('e-glucose').value);
+  if(document.getElementById('e-hydration').value)p.hydration=parseInt(document.getElementById('e-hydration').value);
+  if(document.getElementById('e-blood').value)p.blood=document.getElementById('e-blood').value;
+  if(document.getElementById('e-steps').value)p.steps=parseInt(document.getElementById('e-steps').value);
+  if(document.getElementById('e-steps-goal').value)p.stepsGoal=parseInt(document.getElementById('e-steps-goal').value);
+  if(document.getElementById('e-activity').value)p.activity=document.getElementById('e-activity').value;
+  if(selectedMood)p.mood=selectedMood;
+  patients[editingMatricula]=p;
+  LS.set('sw_patients',patients);
+  showAlert('edit-alert','Datos guardados correctamente.','success');
+}
+
+// FAMILY
+function loginAsFamily(){
+  const m=document.getElementById('family-matricula').value.trim().toUpperCase();
+  const patients=LS.get('sw_patients')||{};
+  if(!patients[m]){showAlert('family-login-alert','Matrícula no encontrada.');return;}
+  const p=patients[m];
+  document.getElementById('family-patient-name').textContent=p.name;
+  document.getElementById('family-matricula-tag').innerHTML=`<span class="tag tag-blue">Matrícula: ${m}</span>`;
+  document.getElementById('f-hr').textContent=p.hr||'--';
+  document.getElementById('f-spo2').textContent=p.spo2||'--';
+  document.getElementById('f-stress').textContent=p.stress||'--';
+  document.getElementById('f-glucose').textContent=p.glucose||'--';
+  document.getElementById('f-blood').textContent=p.blood||'--';
+  document.getElementById('f-hydration').textContent=p.hydration||'--';
+  document.getElementById('f-mood').textContent=p.mood||'--';
+  const steps=p.steps||0;
+  const goal=p.stepsGoal||6000;
+  document.getElementById('f-steps').textContent=steps;
+  document.getElementById('f-steps-bar').style.width=Math.min(100,Math.round(steps/goal*100))+'%';
+  document.getElementById('f-activity').textContent=p.activity||'Sin actividad registrada.';
+  loadSleepHistory(m);
+  showScreen('s-family');
+}
+
+// Init
+window.addEventListener('load',()=>{
+  const session=LS.get('sw_session');
+  if(session){
+    currentUser=session;
+    document.getElementById('role-welcome-name').textContent=session.name;
+    showScreen('s-role');
+  }
+  generateNextMatricula();
+});
+</script>
